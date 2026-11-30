@@ -7,7 +7,7 @@
   "description": "Kaana's TypeScript workspace: the published @kaana.ai/contracts package and the tool that derives the Go contract descriptor from it.",
   "workspaces": ["packages/*", "tools/*"],
   "scripts": {
-    "prepare": "node scripts/install-git-hooks.mjs",
+    "prepare": "node scripts/install-git-hooks.mjs || true",
     "verify": "bun scripts/pre-push.mjs --all",
     "lint": "biome ci .",
     "lint:fix": "biome check --write .",
