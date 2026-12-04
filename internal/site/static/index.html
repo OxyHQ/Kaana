@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaana: one inference API for many AI providers and models</title>
+<meta name="description" content="Kaana is Oxy's inference platform: one API at https://kaana.ai/v1 for many AI providers and models, with API keys managed in Oxy Console.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://kaana.ai/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kaana">
+<meta property="og:title" content="Kaana: one inference API for many AI providers and models">
+<meta property="og:description" content="Kaana is Oxy's inference platform: one API at https://kaana.ai/v1 for many AI providers and models, with API keys managed in Oxy Console.">
+<meta property="og:url" content="https://kaana.ai/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Kaana: one inference API for many AI providers and models">
+<meta name="twitter:description" content="Kaana is Oxy's inference platform: one API at https://kaana.ai/v1 for many AI providers and models, with API keys managed in Oxy Console.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://oxy.so/#organization",
+      "name": "Oxy",
+      "url": "https://oxy.so/",
+      "sameAs": ["https://github.com/OxyHQ"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://kaana.ai/#website",
+      "name": "Kaana",
+      "url": "https://kaana.ai/",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://oxy.so/#organization" }
+    }
+  ]
+}
+</script>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0 auto; max-width: 42rem; padding: 3rem 1.25rem; font: 1rem/1.6 system-ui, sans-serif; }
+h1 { font-size: 2rem; line-height: 1.2; }
+h2 { font-size: 1.25rem; margin-top: 2rem; }
+code { font-family: ui-monospace, monospace; font-size: 0.95em; overflow-wrap: anywhere; }
+footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Kaana: one API for many AI providers and models</h1>
+<p>Kaana is Oxy's inference platform, operated by Oxy for its own products and for external customers. You send one request to <code>https://kaana.ai/v1</code> and Kaana runs it on an upstream provider, with failover and retries handled for you.</p>
+
+<h2>The public API</h2>
+<p>The base URL is <code>https://kaana.ai/v1</code>. It offers:</p>
+<ul>
+<li>Text generation through Kaana's own Responses shape, OpenAI-compatible chat completions and an Anthropic Messages-compatible endpoint.</li>
+<li>Embeddings, text to speech, speech to text and image generation.</li>
+<li>Typed decisions and realtime voice sessions over WebSocket.</li>
+<li>A list of the models and power levels you may call.</li>
+</ul>
+
+<h2>Models and power levels</h2>
+<p>Name an exact model, or name a power level such as <code>auto</code>, <code>instant</code> or <code>high</code> and let Kaana pick a suitable model. A request for an exact model revision is served on that revision or refused: it is never quietly answered by a different model. Kaana retries and fails over only before any output reaches you.</p>
+
+<h2>API keys</h2>
+<p>API keys come from <a href="https://console.oxy.so">Oxy Console</a>, where applications, keys, limits, budgets and usage are managed. Kaana issues no keys of its own.</p>
+
+<h2>Documentation and source</h2>
+<ul>
+<li><a href="https://oxy.so/developers/docs/kaana/">Kaana developer documentation</a></li>
+<li><a href="https://oxy.so/developers/docs/kaana/quickstart/">Quickstart</a>, with curl, the <code>@kaana.ai/sdk</code> TypeScript client, the OpenAI SDK and Claude Code</li>
+<li><a href="https://github.com/OxyHQ/Kaana">Kaana source code on GitHub</a></li>
+<li><a href="https://console.oxy.so">Oxy Console</a></li>
+</ul>
+</main>
+<footer>
+<p>Kaana is operated by <a href="https://oxy.so/">Oxy</a>.</p>
+</footer>
+</body>
+</html>

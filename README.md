@@ -116,6 +116,7 @@ cmd/kaana-probe/                        liveness probe used by the canary
 cmd/kaana-eval/                         latency benchmark through the public API
 internal/publicapi/                     the public lane: grants, routes, preferences, settlement, catalogue
 internal/httpapi/                       the signed lane
+internal/site/                          the page, robots.txt and sitemap.xml at the origin's root
 internal/kaana/                         the executor: routing, failover, retries, framing, usage
 internal/realtime/                      realtime sessions, resume across tasks
 internal/provider/                      the Adapter interface, key pools, error vocabulary, adapters

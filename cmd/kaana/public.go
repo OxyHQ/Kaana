@@ -23,6 +23,7 @@ import (
 	"github.com/OxyHQ/Kaana/internal/publicapi"
 	"github.com/OxyHQ/Kaana/internal/realtime"
 	"github.com/OxyHQ/Kaana/internal/rotation"
+	"github.com/OxyHQ/Kaana/internal/site"
 )
 
 // publicAPIDependencies is what the public API is built from.
@@ -68,6 +69,15 @@ func (p publicAPI) route(internal http.Handler) http.Handler {
 	mux.Handle("/v1/", p.server.Handler())
 	mux.Handle("GET /internal/v1/settlements", p.reconciliation)
 	mux.Handle("/", internal)
+	return mux
+}
+
+// rootHandler is everything the listener answers: the peer relay between tasks,
+// the page, robots.txt and sitemap at the origin's root, then the API.
+func rootHandler(peer http.Handler, public publicAPI, internal http.Handler) http.Handler {
+	mux := http.NewServeMux()
+	mux.Handle("GET "+realtime.PeerPath, peer)
+	mux.Handle("/", site.Handler(public.route(internal)))
 	return mux
 }
 
