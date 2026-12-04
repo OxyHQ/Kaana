@@ -382,10 +382,7 @@ func run(logger *slog.Logger) error {
 	if address == "" {
 		address = ":8080"
 	}
-	peerMux := http.NewServeMux()
-	peerMux.Handle("GET "+realtime.PeerPath, sessions.PeerHandler())
-	peerMux.Handle("/", public.route(server.Handler()))
-	var handler http.Handler = peerMux
+	handler := rootHandler(sessions.PeerHandler(), public, server.Handler())
 	if activity != nil {
 		handler = activity.Middleware(handler)
 	}
