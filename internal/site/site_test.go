@@ -197,6 +197,7 @@ func TestRootSaysWhatKaanaIsWithoutScript(t *testing.T) {
 	for _, line := range []string{
 		`Kaana is made by <a href="https://oxy.so/">Oxy</a>.`,
 		`<a href="https://oxy.so/transparency/legal/privacy/">Privacy</a>`,
+		`<a href="https://oxy.so/transparency/legal/health-privacy/">Consumer Health Data Privacy</a>`,
 		`<a href="https://oxy.so/transparency/legal/terms/">Terms</a>`,
 		`<a href="https://github.com/OxyHQ/Kaana">Source code</a>`,
 	} {
