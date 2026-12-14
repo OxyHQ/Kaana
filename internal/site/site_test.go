@@ -271,11 +271,14 @@ func TestRobotsAllowsSearchAndRefusesTraining(t *testing.T) {
 		t.Errorf("the * group = %q, want %q", groups["*"], want)
 	}
 	for _, training := range []string{
-		"GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider", "meta-externalagent",
+		"GPTBot", "ClaudeBot", "CCBot", "Applebot-Extended", "Bytespider", "meta-externalagent",
 	} {
 		if !slices.Equal(groups[training], []string{"Disallow: /"}) {
 			t.Errorf("%s rules = %q, want it refused", training, groups[training])
 		}
+	}
+	if !slices.Equal(groups["Google-Extended"], []string{"Allow: /"}) {
+		t.Errorf("Google-Extended rules = %q, want it allowed", groups["Google-Extended"])
 	}
 	// Search engines and agents fetching because a person asked have no group
 	// of their own, so the * group is what governs them.

@@ -1,8 +1,12 @@
 # https://kaana.ai
-# Search and reference use are welcome; AI training is not.
+# Search and reference use are welcome; AI training is not, except by
+# Google-Extended.
 
 User-agent: *
 Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 # Training crawlers
@@ -11,7 +15,6 @@ User-agent: Applebot-Extended
 User-agent: Bytespider
 User-agent: CCBot
 User-agent: ClaudeBot
-User-agent: Google-Extended
 User-agent: GPTBot
 User-agent: meta-externalagent
 User-agent: Google-CloudVertexBot
