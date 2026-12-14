@@ -77,11 +77,12 @@ and gates exist ([customer-provider-credentials](docs/customer-provider-credenti
 
 ```bash
 go build ./...
-make check          # every CI gate, in CI's order
+bun run check       # make check: every CI gate, in CI's order
 make help           # every target; make tools reports missing local tools
 ```
 
-`make check` is the definition of done. `make test-integration` also needs a local
+`bun run lint`, `format`, `typecheck`, `test` and `check` are the standard Oxy commands; they
+wrap the Makefile. `bun run check` (`make check`) is the definition of done. `make test-integration` also needs a local
 PostgreSQL in `KAANA_POSTGRES_TEST_URL`.
 
 ## Configuration

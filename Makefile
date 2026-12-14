@@ -11,10 +11,12 @@
 # Go than CI pins would reintroduce the near-equivalent it exists to remove.
 # `make tools` reports what is missing and what version is expected.
 
-# Pinned to match .github/workflows/ci.yml. A bump is a change to both.
+# Pinned to match .github/workflows/ci.yml. A bump is a change to both. Bun's
+# pin is packageManager in package.json, which CI's setup-bun reads; a bump is a
+# change to both.
 GO_VERSION       := 1.26.7
 GOLANGCI_VERSION := v2.13.2
-BUN_VERSION      := 1.4.3
+BUN_VERSION      := 1.4.5
 
 CONTRACT_DIR := tools/contract
 PACKAGE_DIR  := packages/contracts
@@ -102,7 +104,7 @@ contract: contract-lint contract-package contract-generate contract-types contra
 
 ## contract-lint: Biome over the TypeScript workspace (packages/** and tools/**).
 #
-# The root biome.json includes ONLY packages/** and tools/** (Kaana ADR 0002):
+# The root biome.jsonc includes ONLY packages/** and tools/** (Kaana ADR 0002):
 # configs/**, .github/*.json, $(DESCRIPTOR) and $(OPENAPI) are byte-exact
 # inputs or outputs that a formatter must never touch.
 contract-lint:

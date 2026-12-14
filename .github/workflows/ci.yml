@@ -226,13 +226,13 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.4.3"
+          bun-version-file: package.json
 
       - name: install the TypeScript workspace
         run: bun install --frozen-lockfile
 
       - name: Biome formats and lints the TypeScript workspace
-        # The root biome.json includes ONLY packages/** and tools/** (Kaana ADR
+        # The root biome.jsonc includes ONLY packages/** and tools/** (Kaana ADR
         # 0002), so this never reads configs/**, .github/*.json, the descriptor
         # or openapi.json.
         run: bunx biome ci .
