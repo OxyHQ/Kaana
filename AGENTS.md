@@ -8,14 +8,24 @@ Gemies owns the agent runtime; Alia is its assistant app.
 
 ## Commands
 
-`make help` lists every target and `make tools` reports missing local tools.
+| Command | Does |
+|---|---|
+| `bun run lint` | Read-only style and lint checks. |
+| `bun run format` | Writes formatting. |
+| `bun run typecheck` | Type checks. |
+| `bun run test` | Tests. |
+| `bun run check` | What CI runs: lint, typecheck and test together, never modifying files. |
+
+They wrap the Makefile (`bun run check` is `make check`, every CI gate in CI's order at CI's
+pinned versions); Go and TypeScript run together, Biome over `packages/` and `tools/` only.
+`make help` lists every target and `make tools` reports missing local tools. The pre-push hook
+runs only the seconds-long subset of `check` (no Go build, lint or tests, no database):
+[docs/pre-push-verify.md](docs/pre-push-verify.md).
 
 ```bash
-make check             # every CI gate in CI's order, from the same pinned versions
-make test-integration  # needs KAANA_POSTGRES_TEST_URL; refuses to skip
-go test -race -count=1 ./...
-bun install --frozen-lockfile && bun run lint    # Biome (packages/ and tools/ only)
-bun run lint:fix                                 # apply Biome fixes
+bun install --frozen-lockfile  # first, for the TypeScript workspace
+make test-integration          # needs KAANA_POSTGRES_TEST_URL; refuses to skip
+bun run lint:fix               # apply Biome fixes
 ```
 
 ## Map
@@ -81,7 +91,7 @@ semantics, touching the key store schema, or anything that moves money or balanc
 
 ## Testing
 
-- Run `make check` before opening a PR; it is the definition of done, and CI runs the same.
+- Run `bun run check` (`make check`) before opening a PR; it is the definition of done, and CI runs the same.
 - Credential store changes also need `make test-integration`.
 - A new gate needs a positive control; mutation-test what is load-bearing
   ([docs/rules.md](docs/rules.md#tests), [gate writing](https://github.com/OxyHQ/oxy/blob/main/docs/engineering/gate-writing.md)).

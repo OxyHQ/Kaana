@@ -1,0 +1,34 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "extends": ["@oxy.so/doctor/biome"],
+  "files": {
+    // Biome covers only packages/** and tools/** (ADR 0002). The base includes "**" and its list
+    // is concatenated with this one, and a negation cannot be re-included, so everything else at
+    // the root is excluded by name: configs/**, .github/*.json, the descriptor and openapi.json
+    // are byte-exact inputs or outputs a formatter must never touch. A new top-level directory
+    // or root file needs a line here.
+    "includes": [
+      "!.claude",
+      "!.github",
+      "!cmd",
+      "!configs",
+      "!docs",
+      "!internal",
+      "!scripts",
+      "!*.*",
+      "!packages/contracts/openapi.json"
+    ]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "rules": {
+      "performance": {
+        "noDynamicNamespaceImportAccess": "warn"
+      }
+    }
+  }
+}

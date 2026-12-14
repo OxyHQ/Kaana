@@ -50,7 +50,7 @@ at the end of its topic document under "Rules a reviewer applies";
 - Conventional Commits.
 - Errors are wrapped and matched with `errors.Is`/`errors.As`; the executor's
   control flow depends on it.
-- Biome (root `biome.json`) covers only `packages/**` and `tools/**` (ADR 0002); never
+- Biome (root `biome.jsonc`) covers only `packages/**` and `tools/**` (ADR 0002); never
   widen it: `configs/**`, `.github/*.json`, the descriptor and
   `packages/contracts/openapi.json` are byte-exact inputs or outputs, regenerated, never hand-edited.
 - Say what is *not* implemented rather than stubbing it. The README's
