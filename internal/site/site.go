@@ -1,5 +1,6 @@
 // Package site serves the documents a browser or a search engine asks of
-// https://kaana.ai: the one page at the root, robots.txt and the sitemap.
+// https://kaana.ai: the one page at the root, robots.txt, the sitemap and the
+// logo the page's structured data names.
 //
 // They are static files built into the binary. Nothing here reads a request
 // beyond its method and path, so no caller, credential or prompt can reach them.
@@ -20,6 +21,10 @@ var (
 	// together.
 	//go:embed static/sitemap.xml
 	sitemapXML []byte
+	// docs/assets/kaana-logo.svg, unaltered, centred on a white 512x512 square:
+	// search engines want a raster logo.
+	//go:embed static/logo.png
+	logoPNG []byte
 )
 
 // Handler answers GET and HEAD for the documents and hands every other request,
@@ -29,6 +34,7 @@ func Handler(next http.Handler) http.Handler {
 	mux.Handle("GET /{$}", document("text/html; charset=utf-8", indexHTML))
 	mux.Handle("GET /robots.txt", document("text/plain; charset=utf-8", robotsTXT))
 	mux.Handle("GET /sitemap.xml", document("application/xml; charset=utf-8", sitemapXML))
+	mux.Handle("GET /logo.png", document("image/png", logoPNG))
 	mux.Handle("/", next)
 	return mux
 }

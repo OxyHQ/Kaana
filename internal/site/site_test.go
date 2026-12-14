@@ -3,14 +3,17 @@ package site_test
 import (
 	"encoding/json"
 	"encoding/xml"
+	"image/png"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/OxyHQ/Kaana/internal/site"
 )
@@ -90,6 +93,8 @@ func TestRootIsAnIndexablePage(t *testing.T) {
 	}
 }
 
+// The entity graph is shared across Oxy's sites: the Oxy node is identical on
+// each of them, and a product names it only by @id.
 func TestRootStructuredData(t *testing.T) {
 	page := fetch(t, "/", "text/html; charset=utf-8")
 	_, rest, found := strings.Cut(page, `<script type="application/ld+json">`)
@@ -97,23 +102,107 @@ func TestRootStructuredData(t *testing.T) {
 		t.Fatal("the page has no JSON-LD")
 	}
 	raw, _, _ := strings.Cut(rest, "</script>")
+	if !strings.Contains(raw, `"parentOrganization":{"@id":"https://oxy.so/#organization"}`) {
+		t.Error("the JSON-LD does not name Oxy as the parent by @id")
+	}
 	var data struct {
-		Graph []struct {
-			Type string `json:"@type"`
-			Name string `json:"name"`
-			URL  string `json:"url"`
-		} `json:"@graph"`
+		Graph []map[string]any `json:"@graph"`
 	}
 	if err := json.Unmarshal([]byte(raw), &data); err != nil {
 		t.Fatalf("the JSON-LD does not parse: %v", err)
 	}
-	var got []string
+	nodes := make(map[string]map[string]any)
+	var ids []string
 	for _, node := range data.Graph {
-		got = append(got, node.Type+" "+node.Name+" "+node.URL)
+		id, _ := node["@id"].(string)
+		ids = append(ids, id)
+		nodes[id] = node
+		for _, unbacked := range []string{"offers", "price", "aggregateRating"} {
+			if _, present := node[unbacked]; present {
+				t.Errorf("%s states %q", id, unbacked)
+			}
+		}
 	}
-	want := []string{"Organization Oxy https://oxy.so/", "WebSite Kaana https://kaana.ai/"}
-	if !slices.Equal(got, want) {
-		t.Errorf("JSON-LD nodes = %q, want %q", got, want)
+	const oxy, brand = "https://oxy.so/#organization", "https://kaana.ai/#organization"
+	const website, app = "https://kaana.ai/#website", "https://kaana.ai/#app"
+	if want := []string{oxy, brand, website, app}; !slices.Equal(ids, want) {
+		t.Fatalf("JSON-LD nodes = %q, want %q", ids, want)
+	}
+
+	wantOxy := map[string]any{
+		"@type": "Organization", "@id": oxy, "name": "Oxy",
+		"legalName": "Oxy Platforms, Inc.", "url": "https://oxy.so/",
+	}
+	if !reflect.DeepEqual(nodes[oxy], wantOxy) {
+		t.Errorf("the Oxy node = %v, want %v", nodes[oxy], wantOxy)
+	}
+	for _, reference := range []struct{ node, field, target string }{
+		{brand, "parentOrganization", oxy},
+		{website, "publisher", brand},
+		{app, "publisher", oxy},
+		{app, "brand", brand},
+	} {
+		want := map[string]any{"@id": reference.target}
+		if got := nodes[reference.node][reference.field]; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s %s = %v, want %v", reference.node, reference.field, got, want)
+		}
+	}
+	wantSameAs := []any{"https://github.com/OxyHQ/Kaana", "https://oxy.so/apps/kaana/"}
+	if got := nodes[brand]["sameAs"]; !reflect.DeepEqual(got, wantSameAs) {
+		t.Errorf("sameAs = %v, want %v", got, wantSameAs)
+	}
+	wantLogo := map[string]any{
+		"@type": "ImageObject", "url": "https://kaana.ai/logo.png", "width": 512.0, "height": 512.0,
+	}
+	if got := nodes[brand]["logo"]; !reflect.DeepEqual(got, wantLogo) {
+		t.Errorf("logo = %v, want %v", got, wantLogo)
+	}
+}
+
+func TestLogoIsTheSizeTheStructuredDataStates(t *testing.T) {
+	config, err := png.DecodeConfig(strings.NewReader(fetch(t, "/logo.png", "image/png")))
+	if err != nil {
+		t.Fatalf("the logo is not a PNG: %v", err)
+	}
+	if config.Width != 512 || config.Height != 512 {
+		t.Errorf("the logo is %dx%d, want 512x512", config.Width, config.Height)
+	}
+}
+
+func TestRootSaysWhatKaanaIsWithoutScript(t *testing.T) {
+	page := fetch(t, "/", "text/html; charset=utf-8")
+	_, body, found := strings.Cut(page, "<body>")
+	if !found {
+		t.Fatal("the page has no <body>")
+	}
+	text := strings.Join(strings.Fields(regexp.MustCompile(`<[^>]*>`).ReplaceAllString(body, "")), " ")
+	if length := utf8.RuneCountInString(text); length < 3000 {
+		t.Errorf("the page has %d characters of text, want at least 3000", length)
+	}
+	for _, heading := range []string{
+		"<h2>What is Kaana?</h2>",
+		"<h2>Who is Kaana for?</h2>",
+		"<h2>How do you sign in and get an API key?</h2>",
+		"<h2>Which platforms can you use Kaana from?</h2>",
+		"<h2>Where is the Kaana source code?</h2>",
+	} {
+		if !strings.Contains(body, heading) {
+			t.Errorf("the page has no %s", heading)
+		}
+	}
+	_, footer, found := strings.Cut(body, "<footer>")
+	if !found {
+		t.Fatal("the page has no <footer>")
+	}
+	for _, line := range []string{
+		`Kaana is made by <a href="https://oxy.so/">Oxy</a>.`,
+		`<a href="https://oxy.so/transparency/legal/privacy/">Privacy</a>`,
+		`<a href="https://oxy.so/transparency/legal/terms/">Terms</a>`,
+		`<a href="https://github.com/OxyHQ/Kaana">Source code</a>`,
+	} {
+		if !strings.Contains(footer, line) {
+			t.Errorf("the footer lacks %s", line)
+		}
 	}
 }
 
@@ -214,6 +303,7 @@ func TestEveryOtherRequestIsPassedOn(t *testing.T) {
 		{http.MethodPost, "/"},
 		{http.MethodOptions, "/"},
 		{http.MethodPost, "/sitemap.xml"},
+		{http.MethodPost, "/logo.png"},
 	} {
 		response := serve(request.method, request.path)
 		if response.Code != http.StatusTeapot || response.Body.String() != teapot {

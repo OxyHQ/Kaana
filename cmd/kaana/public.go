@@ -73,7 +73,7 @@ func (p publicAPI) route(internal http.Handler) http.Handler {
 }
 
 // rootHandler is everything the listener answers: the peer relay between tasks,
-// the page, robots.txt and sitemap at the origin's root, then the API.
+// the page, robots.txt, sitemap and logo at the origin's root, then the API.
 func rootHandler(peer http.Handler, public publicAPI, internal http.Handler) http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET "+realtime.PeerPath, peer)

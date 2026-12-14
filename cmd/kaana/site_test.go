@@ -36,6 +36,7 @@ func TestRootDocumentsLeaveTheAPIAlone(t *testing.T) {
 			"/":            "text/html; charset=utf-8",
 			"/robots.txt":  "text/plain; charset=utf-8",
 			"/sitemap.xml": "application/xml; charset=utf-8",
+			"/logo.png":    "image/png",
 		} {
 			if response := get(path); response.Code != http.StatusOK || response.Header().Get("Content-Type") != contentType {
 				t.Errorf("enabled=%v GET %s = %d %q, want 200 %q", enabled, path, response.Code, response.Header().Get("Content-Type"), contentType)
