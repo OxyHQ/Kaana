@@ -79,6 +79,24 @@ jobs:
           python3 .github/scripts/cloudflare_rate_limit_test.py
           python3 .github/scripts/cloudflare_dns_test.py
 
+  repo-guards:
+    name: Repository guards (lockfile, dockerignore, docs)
+    runs-on: ubuntu-latest
+    # Three stdlib-only Node scripts, seconds. The same Makefile targets
+    # `make check` runs, so local equals CI: bun.lock records every workspace's
+    # name and version, .dockerignore admits every configs/ file the Dockerfile
+    # copies, and every documentation link resolves with every docs/*.md indexed.
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: make lockfile dockerignore docs
+        run: |
+          node --version
+          make lockfile dockerignore docs
+
   go:
     name: build, vet, lint, test
     runs-on: &seldon-lane ${{ vars.CI_SELDON_RACE == 'true' && github.run_attempt == 1 && (github.event_name == 'pull_request' || github.event_name == 'merge_group') && !github.event.pull_request.head.repo.fork && 'seldon-ci' || 'ubuntu-latest' }}
@@ -314,6 +332,7 @@ jobs:
     needs:
       - race
       - cloudflare-guardrail
+      - repo-guards
       - go
       - go-hosted
       - go-rescue
@@ -369,6 +388,8 @@ jobs:
 
           r="$(result cloudflare-guardrail)"
           [ "$r" = success ] || failures+=("cloudflare-guardrail did not pass: $r")
+          r="$(result repo-guards)"
+          [ "$r" = success ] || failures+=("repo-guards did not pass: $r")
           for job in go contract; do
             family "$job"
             [ "$family" = success ] || failures+=("$job did not pass: $family")
