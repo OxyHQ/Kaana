@@ -25,7 +25,7 @@
         "@kaana.ai/contracts": "workspace:*",
       },
       "devDependencies": {
-        "@oxy.so/core": "7.92.0",
+        "@oxy.so/core": "7.93.0",
         "kaana-contracts-4.4.0": "npm:@kaana.ai/contracts@4.4.0",
         "kaana-contracts-4.4.1": "npm:@kaana.ai/contracts@4.4.1",
         "kaana-contracts-5.0.0": "npm:@kaana.ai/contracts@5.0.0",
@@ -145,7 +145,7 @@
 
     "@oxy.so/contracts": ["@oxy.so/contracts@7.30.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-TAVUHnP7wK9yxEKjdvF8/Ov/2k/bNbeOh4Ie0XmXIXMzTZTM32841upUq06oXRDBhmWqA64jT9pL+clr6BJJgA=="],
 
-    "@oxy.so/core": ["@oxy.so/core@7.92.0", "", { "dependencies": { "@noble/ciphers": "^2.5.0", "@noble/curves": "^2.5.0", "@noble/hashes": "^2.5.0", "@oxy.so/contracts": "^7.30.0", "@oxy.so/protocol": "^1.11.1", "@oxy.so/telemetry": "^2.2.0", "@scure/bip39": "^2.4.0", "buffer": "^6.0.3", "express-rate-limit": "^8.7.5", "helmet": "^8.3.0", "invariant": "^2.2.4", "jwt-decode": "^4.0.0", "socket.io-client": "^4.8.4", "tldts": "^7.4.19", "zod": "^4.6.7" }, "peerDependencies": { "@aws-sdk/credential-provider-ini": ">=3.973.16 <4", "@aws-sdk/credential-provider-node": ">=3.972.83 <4", "@react-native-async-storage/async-storage": "<4.0.0", "expo-crypto": "<59.0.0", "expo-secure-store": "<59.0.0", "express": "^4.0.0 || ^5.0.0" }, "optionalPeers": ["@aws-sdk/credential-provider-ini", "@aws-sdk/credential-provider-node", "@react-native-async-storage/async-storage", "expo-crypto", "expo-secure-store", "express"] }, "sha512-2lmTDDqIj4/56Ee7z1qSnmnuooysl+0UXd4lybzz9C0y2267c13V1ojeof9VV+4IjaKZAOJIw20Dgtz2/XoqtA=="],
+    "@oxy.so/core": ["@oxy.so/core@7.93.0", "", { "dependencies": { "@noble/ciphers": "^2.5.0", "@noble/curves": "^2.5.0", "@noble/hashes": "^2.5.0", "@oxy.so/contracts": "^7.30.0", "@oxy.so/protocol": "^1.11.1", "@oxy.so/telemetry": "^2.2.0", "@scure/bip39": "^2.4.0", "buffer": "^6.0.3", "express-rate-limit": "^8.7.5", "helmet": "^8.3.0", "invariant": "^2.2.4", "jwt-decode": "^4.0.0", "socket.io-client": "^4.8.4", "tldts": "^7.4.19", "zod": "^4.6.7" }, "peerDependencies": { "@aws-sdk/credential-provider-ini": ">=3.973.16 <4", "@aws-sdk/credential-provider-node": ">=3.972.83 <4", "@react-native-async-storage/async-storage": "<4.0.0", "expo-crypto": "<59.0.0", "expo-secure-store": "<59.0.0", "express": "^4.0.0 || ^5.0.0" }, "optionalPeers": ["@aws-sdk/credential-provider-ini", "@aws-sdk/credential-provider-node", "@react-native-async-storage/async-storage", "expo-crypto", "expo-secure-store", "express"] }, "sha512-u1CtZ8IPNirxGmxDxlXC0HC/mdOIW4hZfAdtpWBG/xxLfJ90cQAym4ofMnVisT4RP+rYsiHtXFyBj3eoHCICwQ=="],
 
     "@oxy.so/doctor": ["@oxy.so/doctor@1.12.0", "", { "dependencies": { "semver": "^7.7.4" }, "bin": { "oxy-doctor": "src/cli.mjs", "oxy-pinned-bun": "src/pinned-bun.mjs", "oxy-doctor-i18n": "src/i18n-cli.mjs", "oxy-doctor-web-budget": "src/web-budget-cli.mjs", "oxy-emulator-preflight": "src/emulator-preflight.mjs", "oxy-doctor-expo-android": "src/expo-android.mjs" } }, "sha512-pxbPoCLgy9gc73LlBzR8HXbsNrocH1HB/JVVs2LLoSkeO+6L9+SpZc8rucWBTaqbu72MuOP2gJafwaAf+VwSkA=="],
 
