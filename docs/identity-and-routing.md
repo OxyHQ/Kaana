@@ -36,10 +36,10 @@ the caller's credential to Oxy and runs only what Oxy's signed grant allows
 ([lanes.md](lanes.md)). Kaana is never a credential issuer or a shortcut around
 Oxy authorization. Developer access is managed in **Oxy Console**, the single
 console for every Oxy API: an application and its API keys are registered there
-whether they call Kaana, Alia or Mention. Alia, in turn, is the assistant
-product — the ChatGPT of Oxy — with a product API of its own that other Oxy apps
-call; a request to that API is authorized by Oxy the same way and reaches Kaana
-only through Kaana, never to a provider.
+whether they call Kaana, Gemies or Mention. Gemies, in turn, is the assistant
+platform — it runs the agents, including the official Alia gemie — with a product
+API of its own that other Oxy apps call; a request to that API is authorized by
+Oxy the same way and reaches Kaana only through Kaana, never to a provider.
 
 ## Exact deployment identity and order
 

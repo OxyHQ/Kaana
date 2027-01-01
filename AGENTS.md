@@ -4,7 +4,7 @@ Kaana runs `https://kaana.ai/v1` and owns inference execution and economic polic
 accounting and invoicing under the accepted [ADR 0010](docs/adr/0010-kaana-sells-and-invoices.md).
 Oxy supplies identity, accounts, credentials and Console. Production is transitioning:
 legacy Oxy grants retain their original settlement authority until a reviewed cutover.
-Gemies owns the agent runtime; Alia is its assistant app.
+Gemies owns the agent runtime, including the official Alia gemie.
 
 ## Commands
 
