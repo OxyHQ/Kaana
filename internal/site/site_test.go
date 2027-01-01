@@ -93,6 +93,22 @@ func TestRootIsAnIndexablePage(t *testing.T) {
 	}
 }
 
+// The title, og:title and twitter:title are one string: a share card must not
+// say something other than the tab does.
+func TestRootTitlesAgree(t *testing.T) {
+	const title = "Kaana by Oxy: one AI inference API for many providers"
+	page := fetch(t, "/", "text/html; charset=utf-8")
+	for _, want := range []string{
+		"<title>" + title + "</title>",
+		`<meta property="og:title" content="` + title + `">`,
+		`<meta name="twitter:title" content="` + title + `">`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the page does not contain %s", want)
+		}
+	}
+}
+
 // The entity graph is shared across Oxy's sites: the Oxy node is identical on
 // each of them, and a product names it only by @id.
 func TestRootStructuredData(t *testing.T) {
