@@ -52,6 +52,12 @@ func TestRootDocumentsLeaveTheAPIAlone(t *testing.T) {
 			t.Errorf("enabled=%v an unknown path = %d %q, want the plain 404", enabled, response.Code, response.Body.String())
 		}
 
+		for _, path := range []string{"/no-such-page", "/apple-touch-icon.png", "/no-such.ico"} {
+			if got := get(path).Header().Get("Cache-Control"); got != "no-store" {
+				t.Errorf("enabled=%v GET %s Cache-Control = %q, want no-store: the edge stores a 404 for a static extension otherwise", enabled, path, got)
+			}
+		}
+
 		api := get("/v1/")
 		if !enabled {
 			if api.Code != http.StatusNotFound {

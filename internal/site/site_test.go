@@ -232,6 +232,28 @@ func TestRootLinksTheFavicon(t *testing.T) {
 	}
 }
 
+// The page is one file: a stylesheet or script fetched from elsewhere can be
+// missing, blocked or stale while the HTML is fine, and the page then renders
+// unstyled. Its only style is inline, ahead of the body.
+func TestRootIsSelfContained(t *testing.T) {
+	page := fetch(t, "/", "text/html; charset=utf-8")
+	head, body, found := strings.Cut(page, "<body>")
+	if !found {
+		t.Fatal("the page has no <body>")
+	}
+	for _, external := range []string{`rel="stylesheet"`, `<script src`, `@import`, "url(", "<iframe", "<img"} {
+		if strings.Contains(page, external) {
+			t.Errorf("the page depends on something outside itself: %q", external)
+		}
+	}
+	if strings.Count(head, "<style>") != 1 || !strings.Contains(head, "</style>") {
+		t.Error("the page does not carry exactly one inline <style> in its head")
+	}
+	if !strings.Contains(body, "<main>\n<h1>") {
+		t.Error("the body does not open with <main> and the h1")
+	}
+}
+
 func TestRootSaysWhatKaanaIsWithoutScript(t *testing.T) {
 	page := fetch(t, "/", "text/html; charset=utf-8")
 	_, body, found := strings.Cut(page, "<body>")
@@ -380,8 +402,48 @@ func TestEveryOtherRequestIsPassedOn(t *testing.T) {
 		if response.Code != http.StatusTeapot || response.Body.String() != teapot {
 			t.Errorf("%s %s = %d %q, want it passed on", request.method, request.path, response.Code, response.Body.String())
 		}
-		if len(response.Header()) > 1 {
-			t.Errorf("%s %s gained headers: %v", request.method, request.path, response.Header())
+		if got := response.Header().Get("Cache-Control"); got != "no-store" {
+			t.Errorf("%s %s Cache-Control = %q, want no-store", request.method, request.path, got)
+		}
+		if len(response.Header()) > 2 {
+			t.Errorf("%s %s gained headers beyond Cache-Control: %v", request.method, request.path, response.Header())
+		}
+	}
+}
+
+// Cloudflare stores a response for a path with a static extension whatever its
+// status, and tells browsers to keep it for four hours, when the origin says
+// nothing about caching: the API's bare 404 for /favicon.ico outlived the fix
+// that served it. Whatever next answers is therefore uncacheable unless next
+// says otherwise.
+func TestWhatIsPassedOnIsNotCachedUnlessItsHandlerSaysSo(t *testing.T) {
+	bare := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+	cacheable := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Cache-Control", "public, max-age=60")
+		_, _ = io.WriteString(w, "ok")
+	})
+	for _, extension := range []string{"/favicon.ico/", "/apple-touch-icon.png", "/site.webmanifest", "/sw.js", "/main.css", "/nope"} {
+		recorder := httptest.NewRecorder()
+		site.Handler(bare).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, extension, nil))
+		if recorder.Code != http.StatusNotFound {
+			t.Fatalf("GET %s = %d, want the handler's 404", extension, recorder.Code)
+		}
+		if got := recorder.Header().Get("Cache-Control"); got != "no-store" {
+			t.Errorf("GET %s Cache-Control = %q, want no-store", extension, got)
+		}
+	}
+	recorder := httptest.NewRecorder()
+	site.Handler(cacheable).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/v1/models", nil))
+	if got := recorder.Header().Get("Cache-Control"); got != "public, max-age=60" {
+		t.Errorf("a handler's own Cache-Control became %q", got)
+	}
+}
+
+// The documents are the only answers served for caching.
+func TestTheDocumentsAreCacheable(t *testing.T) {
+	for _, path := range []string{"/", "/robots.txt", "/sitemap.xml", "/logo.png", "/favicon.ico"} {
+		if got := serve(http.MethodGet, path).Header().Get("Cache-Control"); got != "public, max-age=3600" {
+			t.Errorf("GET %s Cache-Control = %q, want public, max-age=3600", path, got)
 		}
 	}
 }
