@@ -1,6 +1,6 @@
 // Package site serves the documents a browser or a search engine asks of
-// https://kaana.ai: the one page at the root, robots.txt, the sitemap and the
-// logo the page's structured data names.
+// https://kaana.ai: the one page at the root, robots.txt, the sitemap, the logo
+// the page's structured data names and the favicon browsers request by default.
 //
 // They are static files built into the binary. Nothing here reads a request
 // beyond its method and path, so no caller, credential or prompt can reach them.
@@ -25,7 +25,14 @@ var (
 	// search engines want a raster logo.
 	//go:embed static/logo.png
 	logoPNG []byte
+	// The colour mark of logo.png at 16, 32 and 48 pixels, derived by
+	// gen_favicon.go: browsers ask for /favicon.ico whether or not a page links
+	// an icon.
+	//go:embed static/favicon.ico
+	faviconICO []byte
 )
+
+//go:generate go run gen_favicon.go
 
 // Handler answers GET and HEAD for the documents and hands every other request,
 // untouched, to next. The API keeps its own routes, headers, refusals and 404s.
@@ -35,6 +42,7 @@ func Handler(next http.Handler) http.Handler {
 	mux.Handle("GET /robots.txt", document("text/plain; charset=utf-8", robotsTXT))
 	mux.Handle("GET /sitemap.xml", document("application/xml; charset=utf-8", sitemapXML))
 	mux.Handle("GET /logo.png", document("image/png", logoPNG))
+	mux.Handle("GET /favicon.ico", document("image/vnd.microsoft.icon", faviconICO))
 	mux.Handle("/", next)
 	return mux
 }

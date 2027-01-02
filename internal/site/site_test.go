@@ -1,8 +1,11 @@
 package site_test
 
 import (
+	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"encoding/xml"
+	"image"
 	"image/png"
 	"io"
 	"net/http"
@@ -185,6 +188,50 @@ func TestLogoIsTheSizeTheStructuredDataStates(t *testing.T) {
 	}
 }
 
+// Browsers request /favicon.ico whether or not a page links an icon, so it must
+// be a real icon file: an ICO directory whose every entry is a PNG of the size
+// it declares, filled edge to edge by the colour mark (never the white margin
+// or the wordmark around it in logo.png).
+func TestFaviconIsAnIconOfTheKaanaMark(t *testing.T) {
+	ico := []byte(fetch(t, "/favicon.ico", "image/vnd.microsoft.icon"))
+	if len(ico) < 6 || binary.LittleEndian.Uint16(ico[0:2]) != 0 || binary.LittleEndian.Uint16(ico[2:4]) != 1 {
+		t.Fatalf("/favicon.ico does not start with an icon header: % x", ico[:min(len(ico), 6)])
+	}
+	count := int(binary.LittleEndian.Uint16(ico[4:6]))
+	var sizes []int
+	for i := range count {
+		entry := ico[6+16*i : 22+16*i]
+		width, height := int(entry[0]), int(entry[1])
+		length, offset := int(binary.LittleEndian.Uint32(entry[8:12])), int(binary.LittleEndian.Uint32(entry[12:16]))
+		if offset+length > len(ico) {
+			t.Fatalf("entry %d runs past the end of the file", i)
+		}
+		frame, err := png.Decode(bytes.NewReader(ico[offset : offset+length]))
+		if err != nil {
+			t.Fatalf("entry %d is not a PNG: %v", i, err)
+		}
+		if bounds := frame.Bounds(); bounds.Dx() != width || bounds.Dy() != height {
+			t.Errorf("entry %d declares %dx%d but is %dx%d", i, width, height, bounds.Dx(), bounds.Dy())
+		}
+		for _, corner := range []image.Point{{0, 0}, {width - 1, 0}, {0, height - 1}, {width - 1, height - 1}} {
+			if r, g, b, a := frame.At(corner.X, corner.Y).RGBA(); a != 0xffff || (r == 0xffff && g == 0xffff && b == 0xffff) {
+				t.Errorf("entry %d is not filled edge to edge by the mark: corner %v is blank", i, corner)
+			}
+		}
+		sizes = append(sizes, width)
+	}
+	if want := []int{16, 32, 48}; !slices.Equal(sizes, want) {
+		t.Errorf("/favicon.ico holds sizes %v, want %v", sizes, want)
+	}
+}
+
+func TestRootLinksTheFavicon(t *testing.T) {
+	page := fetch(t, "/", "text/html; charset=utf-8")
+	if want := `<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">`; strings.Count(page, want) != 1 {
+		t.Errorf("the page does not link its icon exactly once as %s", want)
+	}
+}
+
 func TestRootSaysWhatKaanaIsWithoutScript(t *testing.T) {
 	page := fetch(t, "/", "text/html; charset=utf-8")
 	_, body, found := strings.Cut(page, "<body>")
@@ -326,6 +373,8 @@ func TestEveryOtherRequestIsPassedOn(t *testing.T) {
 		{http.MethodOptions, "/"},
 		{http.MethodPost, "/sitemap.xml"},
 		{http.MethodPost, "/logo.png"},
+		{http.MethodPost, "/favicon.ico"},
+		{http.MethodGet, "/favicon.ico/"},
 	} {
 		response := serve(request.method, request.path)
 		if response.Code != http.StatusTeapot || response.Body.String() != teapot {
