@@ -2,7 +2,9 @@ package site_test
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"image"
@@ -225,10 +227,24 @@ func TestFaviconIsAnIconOfTheKaanaMark(t *testing.T) {
 	}
 }
 
-func TestRootLinksTheFavicon(t *testing.T) {
+// The page links the icon by a URL that carries the first 12 hex digits of the
+// file's SHA-256, so a browser that was once refused /favicon.ico (and keeps the
+// refusal for up to four hours) asks for a URL it has never seen. Regenerate the
+// icon and this fails until the hash in index.html moves with it.
+func TestRootLinksTheFaviconByContentVersion(t *testing.T) {
 	page := fetch(t, "/", "text/html; charset=utf-8")
-	if want := `<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">`; strings.Count(page, want) != 1 {
+	sum := sha256.Sum256([]byte(fetch(t, "/favicon.ico", "image/vnd.microsoft.icon")))
+	version := hex.EncodeToString(sum[:])[:12]
+	want := `<link rel="icon" href="/favicon.ico?v=` + version + `" sizes="16x16 32x32 48x48">`
+	if strings.Count(page, want) != 1 {
 		t.Errorf("the page does not link its icon exactly once as %s", want)
+	}
+	if strings.Count(page, "/favicon.ico") != 1 {
+		t.Error("the page names /favicon.ico other than through its one versioned link")
+	}
+	versioned := serve(http.MethodGet, "/favicon.ico?v="+version)
+	if versioned.Code != http.StatusOK || versioned.Header().Get("Content-Type") != "image/vnd.microsoft.icon" {
+		t.Errorf("GET /favicon.ico?v=%s = %d %q, want the icon", version, versioned.Code, versioned.Header().Get("Content-Type"))
 	}
 }
 

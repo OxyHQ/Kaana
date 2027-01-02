@@ -27,7 +27,8 @@ var (
 	logoPNG []byte
 	// The colour mark of logo.png at 16, 32 and 48 pixels, derived by
 	// gen_favicon.go: browsers ask for /favicon.ico whether or not a page links
-	// an icon.
+	// an icon. index.html links it as /favicon.ico?v=<first 12 hex of its
+	// SHA-256>; the tests hold the two together.
 	//go:embed static/favicon.ico
 	faviconICO []byte
 )
